@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crispy Corner Voice Ordering | Demo</title>
+<style>
+:root{--bg:#101114;--panel:#1b1d22;--panel2:#24272e;--line:#373b44;--text:#f7f7f7;--muted:#b8bbc2;--red:#c2560c;--gold:#ffc857;--green:#51d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#3a2414,#101114 42%);color:var(--text);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:28px 20px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:13px;background:var(--red);display:grid;place-items:center;font-size:23px;font-weight:900}
+h1{font-size:22px;margin:0}.sub,.tiny{color:var(--muted);font-size:13px}.pill{border:1px solid #6b303b;color:#ff9aaa;background:#351820;padding:7px 12px;border-radius:30px;font-size:12px}
+.grid{display:grid;grid-template-columns:1.3fr .9fr;gap:18px}.panel{background:linear-gradient(180deg,#202329,#181a1f);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 50px #0004}
+h2{font-size:16px;margin:0 0 5px}.callhead{display:flex;justify-content:space-between;align-items:center}.status{font-size:12px;color:var(--gold);background:#3b301b;padding:5px 9px;border-radius:20px}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer;background:var(--red);color:white}.btn.secondary{background:#343943;color:white;border:1px solid #505661}.btn:disabled{opacity:.45;cursor:not-allowed}
+.transcript{margin-top:14px;background:#111318;border:1px solid #343943;border-radius:13px;padding:13px;min-height:180px;max-height:360px;overflow:auto}.bubble{padding:10px 12px;border-radius:12px;margin:8px 0;max-width:92%;font-size:14px}.user{background:#303d53;margin-left:auto}.agent{background:#38232a;border:1px solid #63303b}.sys{background:#292d34;color:#d9dce2}.label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#b9bdc7;margin-bottom:4px}
+.side{display:grid;gap:18px;align-content:start}.items{display:grid;gap:9px;margin-top:12px}.item{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:11px;background:#14171c;border:1px solid #343943}.item small{display:block;color:var(--muted)}.total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;border-top:1px solid var(--line);padding-top:13px;margin-top:13px}
+.metricrow{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.metric{background:#14171c;border:1px solid #343943;border-radius:11px;padding:12px}.metric strong{display:block;font-size:21px}.metric span{font-size:11px;color:var(--muted)}
+.note{margin-top:15px;border:1px solid #66522a;background:#302819;color:#f6dfa9;border-radius:12px;padding:12px;font-size:12px}
+.menu{color:var(--muted);font-size:13px;line-height:1.8;margin-top:8px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+.entry{display:flex;gap:9px;margin-top:12px}.entry input{flex:1;min-width:0;border-radius:10px;border:1px solid #505661;background:#111318;color:var(--text);padding:11px 12px;font:inherit}select.btn{font:inherit;font-weight:700}.bubble div:last-child{unicode-bidi:plaintext;text-align:start;white-space:pre-wrap}.heard{min-height:20px;margin-top:8px;color:var(--gold);font-size:13px}
+.grid>*,.side>*{min-width:0}@media(max-width:820px){.grid,.side{grid-template-columns:minmax(0,1fr)}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="logo">C</div><div><h1>Crispy Corner Voice Ordering</h1><div class="sub">Interactive call-center ordering prototype</div></div></div><div class="pill">● DEMO ONLY · NOT A REAL RESTAURANT</div></header>
+<div class="grid">
+<section class="panel">
+<div class="callhead"><div><h2>Customer call</h2><div class="tiny">Speak naturally to place a sample order</div></div><span class="status" id="status">READY</span></div>
+<div class="controls"><select class="btn secondary" id="lang" aria-label="Language"><option value="en">English</option><option value="ur">اردو / Roman Urdu</option></select><button class="btn" id="start">Start conversation</button><button class="btn secondary" id="stop" disabled>Pause microphone</button><button class="btn secondary" id="sample">Run sample order</button><button class="btn secondary" id="reset">New order</button></div>
+<div class="tiny">Try: “Two burgers and a Pepsi, remove the Pepsi, how much is it?” · “مجھے دو کرسپی برگر اور ایک پیپسی چاہیے”</div>
+<div class="transcript" id="transcript" aria-live="polite"><div class="tiny">The agent will greet the caller and take the order here.</div></div>
+<div class="heard" id="heard"></div>
+<form class="entry" id="form"><input id="text" autocomplete="off" placeholder="Or type here: English, اردو, or Roman Urdu" dir="auto"><button class="btn" type="submit">Send</button></form>
+<div class="note">Prototype only: menu prices are illustrative, and orders are not sent to any restaurant or charged. Voice recognition depends on Chrome/Edge speech support. The microphone is off while the assistant is speaking, so wait for “LISTENING” before you talk.</div>
+</section>
+<aside class="side">
+<section class="panel"><h2>Sample menu</h2><div class="menu">Crispy Burger — Rs. 550<br>Chicken Bucket (9 pcs) — Rs. 1,850<br>Fried Chicken (2 pcs) — Rs. 450<br>Hot Wings (5 pcs) — Rs. 480<br>Fries — Rs. 250<br>Regular Pepsi — Rs. 150</div></section>
+<section class="panel"><h2>Current order</h2><div id="cart" class="items"><div class="tiny">Your cart is empty.</div></div><div class="total"><span>Total</span><span id="total">Rs. 0</span></div><div class="tiny" id="orderState" style="margin-top:8px">Waiting for order details</div></section>
+<section class="panel"><h2>Session overview</h2><div class="metricrow"><div class="metric"><strong id="turns">0</strong><span>Customer turns</span></div><div class="metric"><strong id="intent">—</strong><span>Last intent</span></div><div class="metric"><strong id="itemsCount">0</strong><span>Items in cart</span></div><div class="metric"><strong id="mode">VOICE</strong><span>Input mode</span></div></div></section>
+</aside></div></main>
+<script src="agent.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const {MENU,createAgent}=OrderAgent;
+const agent=createAgent(), SR=window.SpeechRecognition||window.webkitSpeechRecognition, synth=window.speechSynthesis;
+let listening=false, speaking=false, rec=null, turns=0, timer=null, speechId=0, warned={};
+const lang=()=>$('lang').value;
+const money=n=>'Rs. '+n.toLocaleString('en-PK');
+const status=v=>$('status').textContent=v;
+function bubble(who,msg,cls){const d=document.createElement('div');d.className='bubble '+cls;const l=document.createElement('div');l.className='label';l.textContent=who;const p=document.createElement('div');p.dir='auto';p.textContent=msg;d.append(l,p);$('transcript').append(d);$('transcript').scrollTop=$('transcript').scrollHeight}
+function note(key,msg){if(warned[key])return;warned[key]=true;bubble('System',msg,'sys')}
+function render(){const s=agent.state(), entries=Object.entries(s.cart);$('cart').innerHTML='';let count=0;
+ if(!entries.length)$('cart').innerHTML='<div class="tiny">Your cart is empty.</div>';
+ entries.forEach(([id,q])=>{const m=MENU.find(x=>x.id===id);count+=q;const d=document.createElement('div');d.className='item';const a=document.createElement('div');a.textContent=m.en;const b=document.createElement('div');b.textContent='× '+q+' · '+money(m.price*q);d.append(a,b);$('cart').append(d)});
+ $('total').textContent=money(s.total);$('itemsCount').textContent=count;$('turns').textContent=turns;
+ const bits=[s.type,s.name&&'Name: '+s.name,s.address&&'Address: '+s.address].filter(Boolean).join(' · ');
+ $('orderState').textContent=s.stage==='done'?'Confirmed (demo) '+s.ref+' · '+bits:entries.length?'Order being built'+(bits?' · '+bits:''):'Waiting for order details'}
+
+/* ---------- speaking ---------- */
+function voiceFor(prefix){const v=(synth.getVoices()||[]).filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(prefix));return v.find(x=>/natural|online|google/i.test(x.name))||v[0]}
+function pickSpeech(r){
+ if(r.lang!=='ur')return{text:r.speech,lang:'en-US',voice:voiceFor('en')};
+ const ur=voiceFor('ur');if(ur)return{text:r.speech,lang:ur.lang,voice:ur};
+ const hi=voiceFor('hi');if(hi)return{text:r.hindi,lang:hi.lang,voice:hi};
+ note('voice','No Urdu or Hindi voice is installed in this browser, so Urdu replies may be silent. Microsoft Edge includes Urdu voices.');
+ return{text:r.speech,lang:'ur-PK'}}
+function speak(r){
+ stopRecognition();
+ if(!synth){resume();return}
+ const id=++speechId;speaking=true;synth.cancel();status('SPEAKING');
+ const p=pickSpeech(r);
+ /* short sentences: long utterances can cut off and never report that they ended */
+ const chunks=p.text.match(/[^.?!؟۔।]+[.?!؟۔।]*(?=\s|$)|.+$/g)||[p.text];
+ const merged=chunks.reduce((a,c)=>{if(a.length&&(a[a.length-1]+c).length<160)a[a.length-1]+=c;else a.push(c);return a},[]);
+ const finish=()=>{if(id!==speechId)return;speechId++;clearTimeout(watchdog);speaking=false;resume()};
+ const watchdog=setTimeout(()=>{synth.cancel();finish()},4000+p.text.length*130);
+ merged.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c.trim());u.lang=p.lang;if(p.voice)u.voice=p.voice;u.rate=.98;if(i===merged.length-1){u.onend=finish;u.onerror=finish}synth.speak(u)})}
+
+/* ---------- listening: only ever one recogniser at a time ---------- */
+function stopRecognition(){clearTimeout(timer);if(!rec)return;const old=rec;rec=null;old.onresult=old.onerror=old.onend=null;try{old.abort()}catch(e){}}
+function resume(delay=300){clearTimeout(timer);if(!listening){status('READY');return}timer=setTimeout(listen,delay)}
+/* pick the guess that mentions the most menu items */
+function best(result){const score=t=>{const probe=createAgent();probe.handle(t,lang());return Object.keys(probe.state().cart).length};
+ let text=result[0].transcript, top=score(text);
+ for(let i=1;i<result.length;i++){const n=score(result[i].transcript);if(n>top){top=n;text=result[i].transcript}}
+ return text.trim()}
+function listen(){
+ if(!listening||speaking)return;
+ stopRecognition();
+ const r=new SR();rec=r;r.lang=lang()==='ur'?'ur-PK':'en-US';r.continuous=false;r.interimResults=true;r.maxAlternatives=4;
+ r.onresult=e=>{const res=e.results[e.results.length-1];if(!res.isFinal){$('heard').textContent='Hearing: '+res[0].transcript;return}
+   $('heard').textContent='';const text=best(res);if(text){stopRecognition();hear(text)}};
+ r.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){pause();bubble('System','Microphone problem: '+e.error+'. Allow the microphone and check it is connected, or type your order below.','sys')}
+   else if(e.error==='network')note('net','Speech recognition needs an internet connection.')};
+ r.onend=()=>{if(rec===r){rec=null;resume()}};
+ try{r.start();status('LISTENING')}catch(e){rec=null;resume(600)}}
+
+/* ---------- conversation ---------- */
+function reply(r){bubble('Assistant',r.text,'agent');speak(r)}
+function hear(text){const r=agent.handle(text,lang());if(!r){resume();return}
+ turns++;bubble('You',text,'user');$('intent').textContent=r.intent;render();reply(r)}
+function start(){if(!SR){note('sr','Voice input is not supported in this browser. Use Chrome or Edge, or type below.')}
+ listening=!!SR;$('start').disabled=listening;$('stop').disabled=!listening;
+ if(!turns&&!$('transcript').querySelector('.bubble.agent')){$('transcript').innerHTML='';reply(agent.welcome(lang()))}else resume(0)}
+function pause(){listening=false;stopRecognition();speechId++;speaking=false;if(synth)synth.cancel();$('start').disabled=false;$('stop').disabled=true;$('heard').textContent='';status('PAUSED')}
+function reset(){pause();agent.reset();turns=0;warned={};$('transcript').innerHTML='<div class="tiny">The agent will greet the caller and take the order here.</div>';$('intent').textContent='—';status('READY');render()}
+let sampling=0;
+function sample(){reset();const run=++sampling;$('transcript').innerHTML='';
+ const script=lang()==='ur'?['مجھے دو کرسپی برگر اور ایک پیپسی چاہیے','فرائز کتنے کے ہیں اور ایک ہاٹ ونگز بھی دے دیں','بس','پک اپ','احمد','جی ہاں']
+  :['Two crispy burgers and a Pepsi please','How much are fries, and add one hot wings','That is all','Pickup','Ali','Yes, confirm'];
+ script.forEach((line,i)=>setTimeout(()=>{if(run===sampling)hear(line)},i*6000))}
+$('start').onclick=()=>{sampling++;start()};$('stop').onclick=()=>{sampling++;pause()};$('reset').onclick=()=>{sampling++;reset()};$('sample').onclick=sample;
+$('form').onsubmit=e=>{e.preventDefault();const v=$('text').value.trim();if(!v)return;sampling++;$('text').value='';if(!turns&&!$('transcript').querySelector('.bubble'))$('transcript').innerHTML='';const hint=$('transcript').querySelector(':scope>.tiny');if(hint)hint.remove();stopRecognition();hear(v)};
+$('lang').onchange=()=>{stopRecognition();resume()};
+if(synth)synth.getVoices();
+render();
+</script></body></html>
